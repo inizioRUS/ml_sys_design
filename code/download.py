@@ -1,6 +1,7 @@
-import requests
 import time
 from pathlib import Path
+
+import requests
 from tqdm import tqdm
 
 START_ID = 1105348
@@ -10,11 +11,13 @@ SAVE_DIR = Path("habr_articles")
 SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
 session = requests.Session()
-session.headers.update({
-    "User-Agent": "Mozilla/5.0",
-    "Accept": "text/html",
-    "Accept-Language": "ru-RU,ru;q=0.9",
-})
+session.headers.update(
+    {
+        "User-Agent": "Mozilla/5.0",
+        "Accept": "text/html",
+        "Accept-Language": "ru-RU,ru;q=0.9",
+    }
+)
 
 for article_id in tqdm(range(START_ID, END_ID + 1)):
     url = f"https://habr.com/ru/articles/{article_id}/"

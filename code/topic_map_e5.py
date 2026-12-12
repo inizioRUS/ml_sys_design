@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -40,6 +41,7 @@ def parse_args():
 
 def extract_html(path):
     from bs4 import BeautifulSoup
+
     soup = BeautifulSoup(path.read_text(encoding="utf-8", errors="replace"), "html.parser")
     for bad in soup.select("script, style, nav, footer, noscript"):
         bad.decompose()
@@ -61,9 +63,7 @@ def load_articles(args):
     html_files = sorted(args.html_dir.glob("*.html"))
     files = md_files if md_files else html_files
     if not files:
-        raise FileNotFoundError(
-            f"No articles found in {args.out / 'articles'} or {args.html_dir}"
-        )
+        raise FileNotFoundError(f"No articles found in {args.out / 'articles'} or {args.html_dir}")
     rows = []
     for path in tqdm(files, desc="Read articles"):
         article_id = path.stem
@@ -71,7 +71,9 @@ def load_articles(args):
             title, body = extract_html(path)
         else:
             body = path.read_text(encoding="utf-8", errors="replace")
-            title = next((x.lstrip("# ") for x in body.splitlines() if x.startswith("# ")), article_id)
+            title = next(
+                (x.lstrip("# ") for x in body.splitlines() if x.startswith("# ")), article_id
+            )
         body = re.sub(r"\n{3,}", "\n\n", body).strip()
         if len(body) < 100:
             continue
@@ -100,7 +102,9 @@ def token_chunks(text, tokenizer, max_tokens, max_chunks):
     if len(starts) > max_chunks:
         positions = np.linspace(0, len(starts) - 1, max_chunks, dtype=int)
         starts = [starts[i] for i in positions]
-    return [tokenizer.decode(token_ids[s:s + max_tokens], skip_special_tokens=True) for s in starts]
+    return [
+        tokenizer.decode(token_ids[s : s + max_tokens], skip_special_tokens=True) for s in starts
+    ]
 
 
 def compute_embeddings(df, args):
@@ -111,9 +115,19 @@ def compute_embeddings(df, args):
             for aid, sha, vec in zip(cache["ids"], cache["hashes"], cache["vectors"]):
                 previous[(str(aid), str(sha))] = vec
 
-    sha_list = [hashlib.sha256((row.title + "\n" + row.content + "\n" + args.model +
-                              f"\n{args.chunk_tokens}:{args.max_chunks}").encode("utf-8")).hexdigest()
-                for row in df.itertuples(index=False)]
+    sha_list = [
+        hashlib.sha256(
+            (
+                row.title
+                + "\n"
+                + row.content
+                + "\n"
+                + args.model
+                + f"\n{args.chunk_tokens}:{args.max_chunks}"
+            ).encode("utf-8")
+        ).hexdigest()
+        for row in df.itertuples(index=False)
+    ]
 
     vecs = [None] * len(df)
     missing = []
@@ -126,6 +140,7 @@ def compute_embeddings(df, args):
 
     if missing:
         from sentence_transformers import SentenceTransformer
+
         model = SentenceTransformer(args.model)
         model.max_seq_length = 512
         tokenizer = model.tokenizer
@@ -139,8 +154,10 @@ def compute_embeddings(df, args):
             chunks = token_chunks(item["content"], tokenizer, args.chunk_tokens, args.max_chunks)
             passages = [f"passage: {title}\n{chunk}" for chunk in chunks]
             chunk_vectors = model.encode(
-                passages, batch_size=args.batch_size,
-                normalize_embeddings=True, convert_to_numpy=True,
+                passages,
+                batch_size=args.batch_size,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
                 show_progress_bar=False,
             )
             mean = chunk_vectors.mean(axis=0)
@@ -187,8 +204,14 @@ def make_plot(df, vectors, args):
     cmap = plt.get_cmap("tab10")
     for i, group in enumerate(groups):
         subset = meta[meta["hub_group"] == group]
-        ax.scatter(subset["x"], subset["y"], s=28, alpha=0.70,
-                   color=cmap(i % 10), label=f"{group} ({len(subset)})")
+        ax.scatter(
+            subset["x"],
+            subset["y"],
+            s=28,
+            alpha=0.70,
+            color=cmap(i % 10),
+            label=f"{group} ({len(subset)})",
+        )
 
     ax.set_title("Тематическая карта статей Хабра — multilingual-e5-large + UMAP")
     ax.set_xlabel("UMAP 1")

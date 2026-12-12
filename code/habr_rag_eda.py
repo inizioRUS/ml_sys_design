@@ -22,11 +22,11 @@ import os
 import random
 import re
 import time
-import warnings
 from collections import Counter
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,7 +35,7 @@ import requests
 import seaborn as sns
 import tiktoken
 from bs4 import BeautifulSoup
-from langdetect import DetectorFactory, detect, LangDetectException
+from langdetect import DetectorFactory, LangDetectException, detect
 from markdownify import markdownify
 from requests.adapters import HTTPAdapter
 from sklearn.decomposition import TruncatedSVD
@@ -81,13 +81,20 @@ def extract_ids(raw_items):
 
 def session_with_retries():
     session = requests.Session()
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (compatible; AcademicCorpusEDA/1.0; respectful-request-rate)",
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
-    })
-    retry = Retry(total=3, backoff_factor=1.5, status_forcelist=[429, 500, 502, 503, 504],
-                  allowed_methods=["GET"], respect_retry_after_header=True)
+    session.headers.update(
+        {
+            "User-Agent": "Mozilla/5.0 (compatible; AcademicCorpusEDA/1.0; respectful-request-rate)",
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
+        }
+    )
+    retry = Retry(
+        total=3,
+        backoff_factor=1.5,
+        status_forcelist=[429, 500, 502, 503, 504],
+        allowed_methods=["GET"],
+        respect_retry_after_header=True,
+    )
     session.mount("https://", HTTPAdapter(max_retries=retry))
     return session
 
@@ -117,7 +124,8 @@ def fetch_raw(ids, output, delay=2.0, refresh=False):
         finally:
             time.sleep(max(1.0, delay))
     pd.DataFrame(failed, columns=["article_id", "error"]).to_csv(
-        output / "download_errors.csv", index=False)
+        output / "download_errors.csv", index=False
+    )
 
 
 def code_language(tag):
@@ -136,16 +144,29 @@ def article_to_record(data, md_dir):
     for bad in soup.select("script, style, noscript"):
         bad.decompose()
 
-    md_body = markdownify(str(soup), heading_style="ATX", code_language_callback=code_language,
-                          bullets="-", strip=["img"]).strip()
+    md_body = markdownify(
+        str(soup),
+        heading_style="ATX",
+        code_language_callback=code_language,
+        bullets="-",
+        strip=["img"],
+    ).strip()
     title = html_text(data.get("titleHtml", ""))
     md = f"# {title}\n\n{md_body}\n"
     (md_dir / f"{article_id}.md").write_text(md, encoding="utf-8")
 
     content = soup.get_text(" ", strip=True)
     code_text = " ".join(pre.get_text(" ", strip=True) for pre in soup.find_all("pre"))
-    hub_names = [html_text(h.get("titleHtml") or h.get("title")) for h in data.get("hubs", []) if isinstance(h, dict)]
-    tag_names = [html_text(t.get("titleHtml") or t.get("title")) for t in data.get("tags", []) if isinstance(t, dict)]
+    hub_names = [
+        html_text(h.get("titleHtml") or h.get("title"))
+        for h in data.get("hubs", [])
+        if isinstance(h, dict)
+    ]
+    tag_names = [
+        html_text(t.get("titleHtml") or t.get("title"))
+        for t in data.get("tags", [])
+        if isinstance(t, dict)
+    ]
     stats = data.get("statistics") or {}
     author = data.get("author") or {}
     try:
@@ -200,7 +221,9 @@ def load_corpus(output):
         except Exception as exc:
             print(f"[PARSE ERROR] {path.name}: {exc}")
     if not records:
-        raise RuntimeError("No articles downloaded. Provide valid IDs and check download_errors.csv.")
+        raise RuntimeError(
+            "No articles downloaded. Provide valid IDs and check download_errors.csv."
+        )
     df = pd.DataFrame(records).drop_duplicates("article_id").reset_index(drop=True)
     df["date"] = pd.to_datetime(df["date"], errors="coerce", utc=True)
     df["year"] = df["date"].dt.year
@@ -212,9 +235,17 @@ def load_corpus(output):
     df["empty_article"] = df["chars"] < 50
     df["exact_duplicate"] = df.duplicated("sha256", keep=False)
     export = df.drop(columns=["markdown", "content"])
-    export.to_json(output / "articles_meta.jsonl", orient="records", lines=True, force_ascii=False, date_format="iso")
-    export.assign(hubs=export["hubs"].map(lambda x: ", ".join(x)),
-                  tags=export["tags"].map(lambda x: ", ".join(x))).to_csv(output / "articles_meta.csv", index=False)
+    export.to_json(
+        output / "articles_meta.jsonl",
+        orient="records",
+        lines=True,
+        force_ascii=False,
+        date_format="iso",
+    )
+    export.assign(
+        hubs=export["hubs"].map(lambda x: ", ".join(x)),
+        tags=export["tags"].map(lambda x: ", ".join(x)),
+    ).to_csv(output / "articles_meta.csv", index=False)
     return df
 
 
@@ -252,8 +283,9 @@ def near_duplicate_pairs(df, max_articles=1500, threshold=0.83):
     sample = df.loc[df["chars"] >= 100].sort_values("article_id").head(max_articles)
     if len(sample) < 2:
         return pd.DataFrame(columns=["article_id_a", "article_id_b", "cosine_similarity"])
-    vectorizer = TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=1,
-                                 max_features=30000, sublinear_tf=True)
+    vectorizer = TfidfVectorizer(
+        analyzer="word", ngram_range=(1, 2), min_df=1, max_features=30000, sublinear_tf=True
+    )
     matrix = vectorizer.fit_transform(sample["content"].str[:20000])
     nn = NearestNeighbors(n_neighbors=min(4, len(sample)), metric="cosine", algorithm="brute")
     nn.fit(matrix)
@@ -265,23 +297,30 @@ def near_duplicate_pairs(df, max_articles=1500, threshold=0.83):
             if i != j and 1 - d >= threshold:
                 a, b = sorted([str(ids[i]), str(ids[j])])
                 pairs[(a, b)] = max(pairs.get((a, b), 0.0), float(1 - d))
-    return pd.DataFrame([{"article_id_a": a, "article_id_b": b,
-                          "cosine_similarity": round(v, 4)} for (a, b), v in pairs.items()],
-                        columns=["article_id_a", "article_id_b", "cosine_similarity"])
+    return pd.DataFrame(
+        [
+            {"article_id_a": a, "article_id_b": b, "cosine_similarity": round(v, 4)}
+            for (a, b), v in pairs.items()
+        ],
+        columns=["article_id_a", "article_id_b", "cosine_similarity"],
+    )
 
 
 def topic_map(df, folder):
     sample = df[df["chars"] > 100].sort_values("article_id").head(1500)
     if len(sample) < 5:
         return
-    vectorizer = TfidfVectorizer(max_features=12000, ngram_range=(1, 2), max_df=0.95,
-                                 min_df=1, sublinear_tf=True)
+    vectorizer = TfidfVectorizer(
+        max_features=12000, ngram_range=(1, 2), max_df=0.95, min_df=1, sublinear_tf=True
+    )
     x = vectorizer.fit_transform(sample["content"].str[:12000])
     if min(x.shape) < 3:
         return
     z = TruncatedSVD(n_components=2, random_state=42).fit_transform(x)
     hub_counts = sample["primary_hub"].value_counts()
-    labels = sample["primary_hub"].where(sample["primary_hub"].isin(hub_counts.head(8).index), "Другие")
+    labels = sample["primary_hub"].where(
+        sample["primary_hub"].isin(hub_counts.head(8).index), "Другие"
+    )
     plt.figure(figsize=(10, 7))
     sns.scatterplot(x=z[:, 0], y=z[:, 1], hue=labels, alpha=0.7, s=35)
     plt.xlabel("LSA component 1")
@@ -294,19 +333,36 @@ def topic_map(df, folder):
 def corpus_eda(df, output):
     folder = output / "plots" / "corpus"
     folder.mkdir(exist_ok=True, parents=True)
-    cols = ["chars", "words", "tokens", "paragraphs", "headings", "code_blocks",
-            "code_share", "tables", "images", "links", "lists", "views", "favorites"]
-    df[cols].describe(percentiles=[.25, .5, .75, .9, .95, .99]).T.to_csv(output / "corpus_describe.csv")
+    cols = [
+        "chars",
+        "words",
+        "tokens",
+        "paragraphs",
+        "headings",
+        "code_blocks",
+        "code_share",
+        "tables",
+        "images",
+        "links",
+        "lists",
+        "views",
+        "favorites",
+    ]
+    df[cols].describe(percentiles=[0.25, 0.5, 0.75, 0.9, 0.95, 0.99]).T.to_csv(
+        output / "corpus_describe.csv"
+    )
 
     for field in ["chars", "tokens", "code_share", "headings", "code_blocks", "images", "tables"]:
-        plot_hist(df, field, f"Распределение: {field}", folder, log_x=(field in ["chars", "tokens"]))
+        plot_hist(
+            df, field, f"Распределение: {field}", folder, log_x=(field in ["chars", "tokens"])
+        )
 
     if df["date"].notna().any():
         monthly = df.dropna(subset=["date"]).groupby(df["date"].dt.to_period("M")).size()
         monthly.index = monthly.index.astype(str)
         monthly.to_csv(output / "articles_by_month.csv", header=["n_articles"])
         plt.figure(figsize=(12, 5))
-        monthly.plot(kind="bar", width=.85)
+        monthly.plot(kind="bar", width=0.85)
         plt.title("Публикации по месяцам")
         plt.xlabel("Месяц")
         plt.ylabel("Количество")
@@ -317,21 +373,33 @@ def corpus_eda(df, output):
 
     hubs = Counter(hub for values in df["hubs"] for hub in values)
     tags = Counter(tag for values in df["tags"] for tag in values)
-    pd.Series(hubs, dtype=int).sort_values(ascending=False).rename("count").to_csv(output / "hubs.csv")
-    pd.Series(tags, dtype=int).sort_values(ascending=False).rename("count").to_csv(output / "tags.csv")
-    plot_bar(pd.Series(hubs, dtype=int).sort_values(ascending=False), "Топ хабов", folder, "top_hubs")
-    plot_bar(pd.Series(tags, dtype=int).sort_values(ascending=False), "Топ тегов", folder, "top_tags")
+    pd.Series(hubs, dtype=int).sort_values(ascending=False).rename("count").to_csv(
+        output / "hubs.csv"
+    )
+    pd.Series(tags, dtype=int).sort_values(ascending=False).rename("count").to_csv(
+        output / "tags.csv"
+    )
+    plot_bar(
+        pd.Series(hubs, dtype=int).sort_values(ascending=False), "Топ хабов", folder, "top_hubs"
+    )
+    plot_bar(
+        pd.Series(tags, dtype=int).sort_values(ascending=False), "Топ тегов", folder, "top_tags"
+    )
     plot_bar(df["detected_lang"].value_counts(), "Языки статей", folder, "languages")
-    plot_bar(df["complexity"].fillna("unknown").value_counts(), "Уровни сложности", folder, "complexity")
+    plot_bar(
+        df["complexity"].fillna("unknown").value_counts(), "Уровни сложности", folder, "complexity"
+    )
 
-    presence = pd.Series({
-        "С блоками кода": int(df["code_article"].sum()),
-        "С таблицами": int(df["has_table"].sum()),
-        "С изображениями": int(df["has_images"].sum()),
-        "Очень короткие (<256 токенов)": int(df["short_article"].sum()),
-        "Пустые (<50 символов)": int(df["empty_article"].sum()),
-        "Точные дубликаты (статьи)": int(df["exact_duplicate"].sum()),
-    }).sort_values(ascending=False)
+    presence = pd.Series(
+        {
+            "С блоками кода": int(df["code_article"].sum()),
+            "С таблицами": int(df["has_table"].sum()),
+            "С изображениями": int(df["has_images"].sum()),
+            "Очень короткие (<256 токенов)": int(df["short_article"].sum()),
+            "Пустые (<50 символов)": int(df["empty_article"].sum()),
+            "Точные дубликаты (статьи)": int(df["exact_duplicate"].sum()),
+        }
+    ).sort_values(ascending=False)
     presence.to_csv(output / "quality_flags.csv", header=["articles"])
     plot_bar(presence, "Структура и качество корпуса", folder, "quality_flags")
 
@@ -343,8 +411,8 @@ def corpus_eda(df, output):
         "total_tokens": int(df["tokens"].sum()),
         "total_chars": int(df["chars"].sum()),
         "median_tokens": float(df["tokens"].median()),
-        "p90_tokens": float(df["tokens"].quantile(.90)),
-        "p95_tokens": float(df["tokens"].quantile(.95)),
+        "p90_tokens": float(df["tokens"].quantile(0.90)),
+        "p95_tokens": float(df["tokens"].quantile(0.95)),
         "articles_with_code_pct": round(float(df["code_article"].mean() * 100), 2),
         "articles_with_tables_pct": round(float(df["has_table"].mean() * 100), 2),
         "articles_with_images_pct": round(float(df["has_images"].mean() * 100), 2),
@@ -355,7 +423,9 @@ def corpus_eda(df, output):
         "unique_hubs": len(hubs),
         "unique_tags": len(tags),
     }
-    (output / "corpus_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (output / "corpus_summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 def fixed_chunks(text, size, overlap=0):
@@ -365,8 +435,11 @@ def fixed_chunks(text, size, overlap=0):
     if not 0 <= overlap < size:
         raise ValueError("overlap must be >= 0 and < size")
     step = size - overlap
-    return [ENC.decode(ids[i:i + size]) for i in range(0, len(ids), step)
-            if ids[i:i + size] and (i == 0 or len(ids) - i > overlap)]
+    return [
+        ENC.decode(ids[i : i + size])
+        for i in range(0, len(ids), step)
+        if ids[i : i + size] and (i == 0 or len(ids) - i > overlap)
+    ]
 
 
 def heading_chunks(text, size=512):
@@ -394,38 +467,52 @@ def chunk_eda(df, output):
     folder = output / "plots" / "chunks"
     folder.mkdir(parents=True, exist_ok=True)
     rows = []
-    configs = [("fixed_256_o32", 256, 32), ("fixed_512_o64", 512, 64),
-               ("fixed_1024_o128", 1024, 128), ("heading_512", 512, 0)]
+    configs = [
+        ("fixed_256_o32", 256, 32),
+        ("fixed_512_o64", 512, 64),
+        ("fixed_1024_o128", 1024, 128),
+        ("heading_512", 512, 0),
+    ]
     for article in tqdm(df.itertuples(index=False), total=len(df), desc="Chunking"):
         for strategy, size, overlap in configs:
-            chunks = heading_chunks(article.markdown, size) if strategy.startswith("heading") else fixed_chunks(article.markdown, size, overlap)
+            chunks = (
+                heading_chunks(article.markdown, size)
+                if strategy.startswith("heading")
+                else fixed_chunks(article.markdown, size, overlap)
+            )
             for idx, chunk in enumerate(chunks):
-                rows.append({
-                    "article_id": article.article_id,
-                    "source_url": article.url,
-                    "strategy": strategy,
-                    "chunk_index": idx,
-                    "chunk_id": f"{article.article_id}_{strategy}_{idx}",
-                    "tokens": tokens(chunk),
-                    "chars": len(chunk),
-                    "short_chunk": tokens(chunk) < 128,
-                    "contains_code": "```" in chunk,
-                    "broken_code_fence": chunk.count("```") % 2 == 1,
-                    "content": chunk,
-                })
+                rows.append(
+                    {
+                        "article_id": article.article_id,
+                        "source_url": article.url,
+                        "strategy": strategy,
+                        "chunk_index": idx,
+                        "chunk_id": f"{article.article_id}_{strategy}_{idx}",
+                        "tokens": tokens(chunk),
+                        "chars": len(chunk),
+                        "short_chunk": tokens(chunk) < 128,
+                        "contains_code": "```" in chunk,
+                        "broken_code_fence": chunk.count("```") % 2 == 1,
+                        "content": chunk,
+                    }
+                )
     chunks = pd.DataFrame(rows)
     if chunks.empty:
         return
     chunks.to_json(output / "chunks.jsonl", orient="records", lines=True, force_ascii=False)
-    stats = chunks.groupby("strategy").agg(
-        n_chunks=("tokens", "size"),
-        mean_tokens=("tokens", "mean"),
-        median_tokens=("tokens", "median"),
-        p90_tokens=("tokens", lambda x: x.quantile(.90)),
-        short_share=("short_chunk", "mean"),
-        code_fence_broken_share=("broken_code_fence", "mean"),
-        total_indexed_tokens=("tokens", "sum"),
-    ).reset_index()
+    stats = (
+        chunks.groupby("strategy")
+        .agg(
+            n_chunks=("tokens", "size"),
+            mean_tokens=("tokens", "mean"),
+            median_tokens=("tokens", "median"),
+            p90_tokens=("tokens", lambda x: x.quantile(0.90)),
+            short_share=("short_chunk", "mean"),
+            code_fence_broken_share=("broken_code_fence", "mean"),
+            total_indexed_tokens=("tokens", "sum"),
+        )
+        .reset_index()
+    )
     stats["chunks_per_article"] = stats["n_chunks"] / len(df)
     stats.to_csv(output / "chunking_comparison.csv", index=False)
 
@@ -435,9 +522,11 @@ def chunk_eda(df, output):
     plt.xticks(rotation=20)
     savefig(folder, "chunk_length_boxplot")
 
-    for col, title, name in [("chunks_per_article", "Среднее количество чанков на статью", "chunks_per_article"),
-                             ("short_share", "Доля коротких чанков (<128 токенов)", "short_share"),
-                             ("code_fence_broken_share", "Доля чанков с разорванным code fence", "broken_code")]:
+    for col, title, name in [
+        ("chunks_per_article", "Среднее количество чанков на статью", "chunks_per_article"),
+        ("short_share", "Доля коротких чанков (<128 токенов)", "short_share"),
+        ("code_fence_broken_share", "Доля чанков с разорванным code fence", "broken_code"),
+    ]:
         plt.figure(figsize=(10, 4))
         sns.barplot(data=stats, x="strategy", y=col, color="steelblue")
         plt.title(title)
@@ -449,6 +538,7 @@ def chunk_eda(df, output):
 def generate_qa(df, output, max_questions=100, model="gpt-4.1-mini"):
     # External LLM receives text snippets. Run only if you have rights to send the content.
     from openai import OpenAI
+
     client = OpenAI()
     qa_dir = output / "qa"
     qa_dir.mkdir(exist_ok=True)
@@ -482,8 +572,13 @@ def generate_qa(df, output, max_questions=100, model="gpt-4.1-mini"):
                 model=model,
                 temperature=0.2,
                 response_format={"type": "json_object"},
-                messages=[{"role": "system", "content": "You create evidence-grounded Russian QA datasets."},
-                          {"role": "user", "content": prompt}],
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You create evidence-grounded Russian QA datasets.",
+                    },
+                    {"role": "user", "content": prompt},
+                ],
             )
             parsed = json.loads(result.choices[0].message.content or "{}")
             for item in parsed.get("items", []):
@@ -497,21 +592,25 @@ def generate_qa(df, output, max_questions=100, model="gpt-4.1-mini"):
                     continue
                 if quote not in clean_spaces(passage) or question.lower() in seen:
                     continue
-                saved.append({
-                    "question": question,
-                    "ground_truth_answer": answer,
-                    "source_quote": quote,
-                    "article_id": article["article_id"],
-                    "source_url": article["url"],
-                    "primary_hub": article["primary_hub"],
-                    "question_type": kind,
-                    "is_answerable": True,
-                    "review_status": "needs_manual_review",
-                })
+                saved.append(
+                    {
+                        "question": question,
+                        "ground_truth_answer": answer,
+                        "source_quote": quote,
+                        "article_id": article["article_id"],
+                        "source_url": article["url"],
+                        "primary_hub": article["primary_hub"],
+                        "question_type": kind,
+                        "is_answerable": True,
+                        "review_status": "needs_manual_review",
+                    }
+                )
                 seen.add(question.lower())
                 if len(saved) >= max_questions:
                     break
-            path.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in saved) + "\n", encoding="utf-8")
+            path.write_text(
+                "\n".join(json.dumps(x, ensure_ascii=False) for x in saved) + "\n", encoding="utf-8"
+            )
         except Exception as e:
             print(f"[QA ERROR] article={article['article_id']}: {e}")
     return saved
@@ -529,17 +628,32 @@ def qa_eda(output):
     df["question_tokens"] = df["question"].map(tokens)
     df["answer_tokens"] = df["ground_truth_answer"].map(tokens)
     df["quote_tokens"] = df["source_quote"].map(tokens)
-    df["duplicated_question"] = df["question"].map(lambda x: clean_spaces(x).lower()).duplicated(keep=False)
+    df["duplicated_question"] = (
+        df["question"].map(lambda x: clean_spaces(x).lower()).duplicated(keep=False)
+    )
     df["split"] = df["article_id"].map(
-        lambda a: "test" if int(hashlib.sha256(str(a).encode()).hexdigest()[:8], 16) % 5 == 0 else "dev")
+        lambda a: "test"
+        if int(hashlib.sha256(str(a).encode()).hexdigest()[:8], 16) % 5 == 0
+        else "dev"
+    )
     df.to_csv(output / "qa" / "synthetic_qa_review.csv", index=False)
-    df[["question_tokens", "answer_tokens", "quote_tokens"]].describe().to_csv(output / "qa" / "qa_describe.csv")
+    df[["question_tokens", "answer_tokens", "quote_tokens"]].describe().to_csv(
+        output / "qa" / "qa_describe.csv"
+    )
     for field in ["question_tokens", "answer_tokens", "quote_tokens"]:
         plot_hist(df, field, f"QA: {field}", folder)
     plot_bar(df["question_type"].value_counts(), "Типы вопросов", folder, "question_types")
     plot_bar(df["primary_hub"].value_counts(), "Покрытие хабов вопросами", folder, "qa_hubs")
-    plot_hist(df.groupby("article_id").size().rename("questions_per_article").reset_index()["questions_per_article"].to_frame(),
-              "questions_per_article", "Число вопросов на статью", folder)
+    plot_hist(
+        df.groupby("article_id")
+        .size()
+        .rename("questions_per_article")
+        .reset_index()["questions_per_article"]
+        .to_frame(),
+        "questions_per_article",
+        "Число вопросов на статью",
+        folder,
+    )
     qa_summary = {
         "n_questions": int(len(df)),
         "n_articles": int(df["article_id"].nunique()),
@@ -547,7 +661,9 @@ def qa_eda(output):
         "needs_manual_review": int((df["review_status"] == "needs_manual_review").sum()),
         "split_counts": df["split"].value_counts().to_dict(),
     }
-    (output / "qa" / "qa_summary.json").write_text(json.dumps(qa_summary, ensure_ascii=False, indent=2), encoding="utf-8")
+    (output / "qa" / "qa_summary.json").write_text(
+        json.dumps(qa_summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
 
 def main():
