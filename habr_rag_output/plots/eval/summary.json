@@ -1,0 +1,169 @@
+{
+  "questions": 120,
+  "types": {
+    "factual": 40,
+    "multi_document": 40,
+    "compositional": 40
+  },
+  "difficulty": {
+    "easy": 40,
+    "medium": 35,
+    "hard": 45
+  },
+  "type_difficulty": {
+    "factual": {
+      "easy": 40
+    },
+    "multi_document": {
+      "medium": 35,
+      "hard": 5
+    },
+    "compositional": {
+      "hard": 40
+    }
+  },
+  "corpus_articles": 432,
+  "excluded_articles": 60,
+  "unique_gold_articles": 131,
+  "gold_references": 160,
+  "coverage_corpus_pct": 30.32,
+  "coverage_eligible_pct": 35.22,
+  "questions_all_gold_in_manifest": 120,
+  "source_counts": {
+    "1": 80,
+    "2": 40
+  },
+  "evidence_spans": 230,
+  "gold_outside_manifest": [],
+  "excluded_gold": [],
+  "duplicate_ids": 0,
+  "duplicate_questions": 0,
+  "structural_issues": [],
+  "dataset_hash_matches": true,
+  "manifest_counts_match": true,
+  "review_status": {
+    "pending": 120
+  },
+  "original_text_check": "performed",
+  "api_calls": 169,
+  "rejection_reasons": {
+    "Expected Russian QA": 11,
+    "Missing evidence ranges": 22,
+    "Expected exactly the supplied source labels": 3,
+    "Wrong question type/difficulty": 1,
+    "Composite question requires multiple distinct evidence spans": 6,
+    "Overlapping evidence": 4,
+    "Model rejected unsuitable sources": 2
+  },
+  "acceptance_pct": 71.01,
+  "lengths": {
+    "factual": {
+      "question_chars": {
+        "min": 50,
+        "median": 94.5,
+        "p95": 136.55,
+        "max": 167
+      },
+      "answer_chars": {
+        "min": 5,
+        "median": 46.5,
+        "p95": 107.25,
+        "max": 204
+      },
+      "question_words": {
+        "min": 6,
+        "median": 13.0,
+        "p95": 18.05,
+        "max": 20
+      },
+      "answer_words": {
+        "min": 1,
+        "median": 6.5,
+        "p95": 17.1,
+        "max": 23
+      }
+    },
+    "multi_document": {
+      "question_chars": {
+        "min": 81,
+        "median": 166.5,
+        "p95": 254.45,
+        "max": 273
+      },
+      "answer_chars": {
+        "min": 8,
+        "median": 257.0,
+        "p95": 590.1,
+        "max": 909
+      },
+      "question_words": {
+        "min": 11,
+        "median": 23.0,
+        "p95": 35.05,
+        "max": 39
+      },
+      "answer_words": {
+        "min": 2,
+        "median": 34.0,
+        "p95": 76.25,
+        "max": 140
+      }
+    },
+    "compositional": {
+      "question_chars": {
+        "min": 81,
+        "median": 151.5,
+        "p95": 220.35,
+        "max": 238
+      },
+      "answer_chars": {
+        "min": 140,
+        "median": 306.5,
+        "p95": 575.6,
+        "max": 832
+      },
+      "question_words": {
+        "min": 12,
+        "median": 21.0,
+        "p95": 30.15,
+        "max": 34
+      },
+      "answer_words": {
+        "min": 17,
+        "median": 41.5,
+        "p95": 88.45,
+        "max": 116
+      }
+    },
+    "all": {
+      "question_chars": {
+        "min": 50,
+        "median": 138.0,
+        "p95": 233.25,
+        "max": 273
+      },
+      "answer_chars": {
+        "min": 5,
+        "median": 193.0,
+        "p95": 547.1,
+        "max": 909
+      },
+      "question_words": {
+        "min": 6,
+        "median": 19.0,
+        "p95": 33.0,
+        "max": 39
+      },
+      "answer_words": {
+        "min": 1,
+        "median": 26.5,
+        "p95": 75.05,
+        "max": 140
+      }
+    }
+  },
+  "metadata_check": "performed",
+  "primary_hubs_corpus": 185,
+  "primary_hubs_gold": 83,
+  "primary_hubs_eligible": 182
+}
