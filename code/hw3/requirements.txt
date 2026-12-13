@@ -1,0 +1,5 @@
+requests>=2.32,<3
+qdrant-client>=1.15,<2
+sentence-transformers>=3.4,<6
+transformers>=4.48,<5
+fastembed>=0.6,<1
