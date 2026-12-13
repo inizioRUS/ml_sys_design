@@ -16,8 +16,7 @@
         "answer_quality": 4.333333333333333,
         "correctness": 4.333333333333333,
         "completeness": 4.333333333333333,
-        "groundedness": 4.333333333333333,
-        "p95_ttft_s": 5.6
+        "groundedness": 4.333333333333333
       },
       "by_type": {
         "factual": {
@@ -36,8 +35,7 @@
           "answer_quality": 4.7,
           "correctness": 4.7,
           "completeness": 4.7,
-          "groundedness": 4.7,
-          "p95_ttft_s": 5.6
+          "groundedness": 4.7
         },
         "multi_document": {
           "n": 40,
@@ -55,8 +53,7 @@
           "answer_quality": 4.1,
           "correctness": 4.1,
           "completeness": 4.1,
-          "groundedness": 4.1,
-          "p95_ttft_s": 5.6
+          "groundedness": 4.1
         },
         "compositional": {
           "n": 40,
@@ -74,8 +71,7 @@
           "answer_quality": 4.2,
           "correctness": 4.2,
           "completeness": 4.2,
-          "groundedness": 4.2,
-          "p95_ttft_s": 5.6
+          "groundedness": 4.2
         }
       }
     },
@@ -96,8 +92,7 @@
         "answer_quality": 4.733333333333333,
         "correctness": 4.733333333333333,
         "completeness": 4.733333333333333,
-        "groundedness": 4.733333333333333,
-        "p95_ttft_s": 7.6
+        "groundedness": 4.733333333333333
       },
       "by_type": {
         "factual": {
@@ -116,8 +111,7 @@
           "answer_quality": 4.85,
           "correctness": 4.85,
           "completeness": 4.85,
-          "groundedness": 4.85,
-          "p95_ttft_s": 7.6
+          "groundedness": 4.85
         },
         "multi_document": {
           "n": 40,
@@ -135,8 +129,7 @@
           "answer_quality": 4.55,
           "correctness": 4.55,
           "completeness": 4.55,
-          "groundedness": 4.55,
-          "p95_ttft_s": 7.6
+          "groundedness": 4.55
         },
         "compositional": {
           "n": 40,
@@ -154,8 +147,7 @@
           "answer_quality": 4.8,
           "correctness": 4.8,
           "completeness": 4.8,
-          "groundedness": 4.8,
-          "p95_ttft_s": 7.6
+          "groundedness": 4.8
         }
       }
     }

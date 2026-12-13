@@ -17,8 +17,7 @@
         "answer_quality": null,
         "correctness": null,
         "completeness": null,
-        "groundedness": null,
-        "p95_ttft_s": null
+        "groundedness": null
       },
       "by_type": {
         "factual": {
@@ -37,8 +36,7 @@
           "answer_quality": null,
           "correctness": null,
           "completeness": null,
-          "groundedness": null,
-          "p95_ttft_s": null
+          "groundedness": null
         },
         "multi_document": {
           "n": 40,
@@ -56,8 +54,7 @@
           "answer_quality": null,
           "correctness": null,
           "completeness": null,
-          "groundedness": null,
-          "p95_ttft_s": null
+          "groundedness": null
         },
         "compositional": {
           "n": 40,
@@ -75,8 +72,7 @@
           "answer_quality": null,
           "correctness": null,
           "completeness": null,
-          "groundedness": null,
-          "p95_ttft_s": null
+          "groundedness": null
         }
       }
     }

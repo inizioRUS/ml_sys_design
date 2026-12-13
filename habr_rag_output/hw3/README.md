@@ -20,8 +20,6 @@
 | groundedness | 4.3333 | 4.7333 |
 | recall_at_10 | 0.9667 | 0.9917 |
 | p95_latency_s | 8.4600 | 11.4600 |
-| p95_ttft_s | 5.6000 | 7.6000 |
-| mean_cost_usd | 0.0030 | 0.0062 |
 | error_rate | 0.0000 | 0.0000 |
 
 | Тип вопроса | Baseline AQ | Agentic AQ | Прирост |
