@@ -3,7 +3,7 @@
     "hybrid": {
       "overall": {
         "n": 120,
-        "error_rate": 0,
+        "successful_runs": 120,
         "p50_latency_s": 3.54,
         "p95_latency_s": 4.56,
         "mean_cost_usd": 0.0,

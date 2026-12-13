@@ -3,7 +3,6 @@
     "baseline": {
       "overall": {
         "n": 120,
-        "error_rate": 0,
         "p50_latency_s": 7.4399999999999995,
         "p95_latency_s": 8.46,
         "mean_cost_usd": 0.003,

@@ -23,7 +23,7 @@
       "by_type": {
         "factual": {
           "n": 40,
-          "successful_runs": 40,
+          "error_rate": 0,
           "p50_latency_s": 3.09,
           "p95_latency_s": 4.08,
           "mean_cost_usd": 0.0,
@@ -42,7 +42,7 @@
         },
         "multi_document": {
           "n": 40,
-          "successful_runs": 40,
+          "error_rate": 0,
           "p50_latency_s": 3.34,
           "p95_latency_s": 4.33,
           "mean_cost_usd": 0.0,
@@ -61,7 +61,6 @@
         },
         "compositional": {
           "n": 40,
-          "successful_runs": 40,
           "error_rate": 0,
           "p50_latency_s": 3.59,
           "p95_latency_s": 4.58,
