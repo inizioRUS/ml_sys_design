@@ -1,0 +1,59 @@
+{
+  "started_utc": "2026-12-22T17:48:35.986368+00:00",
+  "hardware": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.3",
+    "cpu": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+    "logical_cpus": 16,
+    "ram_gib": 31.93
+  },
+  "git": {
+    "commit": "ff820802ff3526ad83e3fba81c9458254638c29a",
+    "dirty_at_start": true
+  },
+  "dataset_sha256": "6f37fef64466c9b47194fa05581f28c9aee2c76092dd970e9033e75912ad4cac",
+  "index_sha256": "6d5e674d9d6cb8769ced761c1d5cb6e35256d0e892089f2e54bb5ef256d4a482",
+  "question_ids": [
+    "q_0049",
+    "q_0043",
+    "q_0050",
+    "q_0076",
+    "q_0065",
+    "q_0064",
+    "q_0070",
+    "q_0051",
+    "q_0044",
+    "q_0072",
+    "q_0061",
+    "q_0068",
+    "q_0063",
+    "q_0058",
+    "q_0052",
+    "q_0074",
+    "q_0075",
+    "q_0066",
+    "q_0053",
+    "q_0062"
+  ],
+  "warmup_question_id": "q_0060",
+  "pipelines": [
+    "baseline",
+    "agentic"
+  ],
+  "concurrency": [
+    1,
+    2,
+    4
+  ],
+  "seed": 42,
+  "warmup": 0,
+  "model": "openai/gpt-4.1-mini",
+  "mode": "hybrid",
+  "device": "cuda",
+  "top_k": 10,
+  "candidate_k": 60,
+  "context_chars": 24000,
+  "machine": "",
+  "execution": "in_process_shared_search_serial_retrieval",
+  "initialization_s": 16.556689000106417
+}
